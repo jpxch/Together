@@ -1,5 +1,4 @@
 #include <Aether/World.hpp>
-
 #include <array>
 #include <cstdlib>
 #include <iostream>
@@ -31,15 +30,13 @@ namespace
     {
         aether::World world;
 
-        constexpr std::array<aether::DailyReport, 7> expected{ {
-            {1, 0, 3, 0, 5},
-            {2, 0, 3, 0, 2},
-            {3, 0, 2, 1, 0},
-            {4, 9, 3, 0, 6},
-            {5, 0, 3, 0, 3},
-            {6, 0, 3, 0, 0},
-            {7, 0, 0, 3, 0}
-        }};
+        constexpr std::array<aether::DailyReport, 7> expected{{{1, 0, 3, 0, 5},
+                                                               {2, 0, 3, 0, 2},
+                                                               {3, 0, 2, 1, 0},
+                                                               {4, 9, 3, 0, 6},
+                                                               {5, 0, 3, 0, 3},
+                                                               {6, 0, 3, 0, 0},
+                                                               {7, 0, 0, 3, 0}}};
 
         for (const auto& expectation : expected)
         {
@@ -51,9 +48,9 @@ namespace
             Require(report.unmetMeals == expectation.unmetMeals, "Incorrect unmet meals.");
             if (report.remainingFood != expectation.remainingFood)
             {
-                std::cerr << "[FAIL] Incorrect remaining food on day " <<report.day
-                          << "\n Expected: " << expectation.remainingFood
-                          << "\n Actual: " << report.remainingFood << '\n';
+                std::cerr << "[FAIL] Incorrect remaining food on day " << report.day
+                          << "\n Expected: " << expectation.remainingFood << "\n Actual: " << report.remainingFood
+                          << '\n';
 
                 std::exit(EXIT_FAILURE);
             }
@@ -80,7 +77,7 @@ namespace
 
         std::cout << "[PASS] Independent world instances\n";
     }
-}
+} // namespace
 
 int main()
 {

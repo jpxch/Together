@@ -1,19 +1,15 @@
-add_executable(AetherTests
-	WorldTests.cpp
-)
+add_executable(AetherTests WorldTests.cpp)
 
-target_link_libraries(AetherTests
-	PRIVATE
-		Aether::Core
-)
+target_link_libraries(AetherTests PRIVATE Aether::Core)
 
-if(MSVC)
-	target_compile_options(AetherTests PRIVATE /W4 /permissive-)
-else()
-	target_compile_options(AetherTests PRIVATE -Wall -Wextra -Wpendantic)
-endif()
+together_enable_warnings(AetherTests)
 
-add_test(
-	NAME Aether.World
-	COMMAND AetherTests
-)
+add_test(NAME Aether.World COMMAND AetherTests)
+
+add_executable(AetherWorldConfigTests WorldConfigTests.cpp)
+
+target_link_libraries(AetherWorldConfigTests PRIVATE Aether::Core)
+
+together_enable_warnings(AetherWorldConfigTests)
+
+add_test(NAME Aether.WorldConfig COMMAND AetherWorldConfigTests)

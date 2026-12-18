@@ -12,6 +12,16 @@ if(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "Together requires a 64-bit Windows toolchain.")
 endif()
 
+option(
+    TOGETHER_WARNINGS_AS_ERRORS
+    "Treat first-party compiler warnings as errors"
+    OFF
+)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(cmake/CompilerWarnings.cmake)
+
 include(CTest)
 
 add_subdirectory(Engine/Aether)

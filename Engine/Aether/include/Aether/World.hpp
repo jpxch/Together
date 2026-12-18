@@ -22,7 +22,7 @@ namespace aether
 
     class World
     {
-    public:
+      public:
         World() = default;
 
         [[nodiscard]]
@@ -34,9 +34,9 @@ namespace aether
         [[nodiscard]]
         DailyReport AdvanceDay();
 
-    private:
+      private:
         std::uint64_t day_ = 0;
 
         Settlement settlement_;
     };
-}
+} // namespace aether

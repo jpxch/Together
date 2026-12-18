@@ -1,0 +1,58 @@
+min_version = "2026.12.10"
+
+[tools]
+"aqua:Kitware/CMake" = "4.5.1"
+"aqua:ninja-build/ninja" = "1.13.2"
+
+[env]
+TOGETHER_ROOT = "{{config_root}}"
+VCPKG_ROOT = "{{config_root}}/ThirdParty/vcpkg"
+
+[tasks.doctor]
+description = "Inspect the Together development environment"
+run = "pwsh -NoProfile -File Scripts/Doctor.ps1"
+
+[tasks.configure]
+description = "Configure the AETHER Debug build"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Debug -ConfigureOnly"
+
+[tasks.build]
+description = "Configure and build AETHER in Debug mode"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Debug"
+
+[tasks.test]
+description = "Execute existing Debug tests"
+run = "ctest --preset windows-debug --output-on-failure --no-tests=error"
+
+[tasks.verify]
+description = "Configure, build and test AETHER in Debug mode"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Debug -Test"
+
+[tasks.release]
+description = "Configure, build and test AETHER in Release mode"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Release -Test"
+
+[tasks.rebuild]
+description = "Perform a clean Debug build and execute tests"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Debug -Clean -Test"
+
+[tasks.rebuild-release]
+description = "Perform a clean Release build and execute tests"
+run = "pwsh -NoProfile -File Scripts/Build.ps1 -Configuration Release -Clean -Test"
+
+[tasks.sandbox]
+description = "Build and launch AetherSandbox"
+depends = ["build"]
+run = 'pwsh -NoProfile -Command "& ./build/windows-debug/Tools/AetherSandbox/AetherSandbox.exe"'
+
+[tasks."probe:language"]
+description = "Evaluate modern C++ compiler capabilities"
+run = "pwsh -NoProfile -File Scripts/Probe-Language.ps1"
+
+[tasks.format]
+description = "Format first-party C++ source files"
+run = "pwsh -NoProfile -File Scripts/Format.ps1"
+
+[tasks."format:check"]
+description = "Verify C++ formatting without modifying files"
+run = "pwsh -NoProfile -File Scripts/Format.ps1 -Check"

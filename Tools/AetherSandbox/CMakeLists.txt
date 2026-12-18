@@ -7,8 +7,4 @@ target_link_libraries(AetherSandbox
 		Aether::Core
 )
 
-if(MSVC)
-	target_compile_options(AetherSandbox PRIVATE /W4 /permissive-)
-else()
-	target_compile_options(AetherSandbox PRIVATE -Wall -Wextra -Wpendantic)
-endif()
+together_enable_warnings(AetherSandbox)

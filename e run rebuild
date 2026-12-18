@@ -1,0 +1,87 @@
+[1mdiff --git a/CMakeLists.txt b/CMakeLists.txt[m
+[1mindex 57b4224..775e268 100644[m
+[1m--- a/CMakeLists.txt[m
+[1m+++ b/CMakeLists.txt[m
+[36m@@ -12,7 +12,17 @@[m [mif(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)[m
+ 	message(FATAL_ERROR "Together requires a 64-bit Windows toolchain.")[m
+ endif()[m
+ [m
+[32m+[m[32moption([m
+[32m+[m[32m    TOGETHER_WARNINGS_AS_ERRORS[m
+[32m+[m[32m    "Treat first-party compiler warnings as errors"[m
+[32m+[m[32m    OFF[m
+[32m+[m[32m)[m
+[32m+[m
+[32m+[m[32mset(CMAKE_EXPORT_COMPILE_COMMANDS ON)[m
+[32m+[m
+[32m+[m[32minclude(cmake/CompilerWarnings.cmake)[m
+[32m+[m
+ include(CTest)[m
+ [m
+ add_subdirectory(Engine/Aether)[m
+[31m-add_subdirectory(Tools/AetherSandbox)[m
+\ No newline at end of file[m
+[32m+[m[32madd_subdirectory(Tools/AetherSandbox)[m
+[1mdiff --git a/Engine/Aether/CMakeLists.txt b/Engine/Aether/CMakeLists.txt[m
+[1mindex c63e3f1..01fc759 100644[m
+[1m--- a/Engine/Aether/CMakeLists.txt[m
+[1m+++ b/Engine/Aether/CMakeLists.txt[m
+[36m@@ -1,5 +1,6 @@[m
+ add_library(AetherCore STATIC[m
+ 	src/World.cpp[m
+[32m+[m	[32msrc/WorldConfig.cpp[m
+ )[m
+ [m
+ add_library(Aether::Core ALIAS AetherCore)[m
+[36m@@ -14,12 +15,4 @@[m [mtarget_compile_features(AetherCore[m
+ 		cxx_std_20[m
+ )[m
+ [m
+[31m-if(MSVC)[m
+[31m-	target_compile_options(AetherCore PRIVATE /W4 /permissive-)[m
+[31m-else()[m
+[31m-	target_compile_options(AetherCore PRIVATE -Wall -Wextra -Wpedantic)[m
+[31m-endif()[m
+[31m-[m
+[31m-if(BUILD_TESTING)[m
+[31m-	add_subdirectory(tests)[m
+[31m-endif()[m
+\ No newline at end of file[m
+[32m+[m[32mtogether_enable_warnings(AetherCore)[m
+[1mdiff --git a/Engine/Aether/tests/CMakeLists.txt b/Engine/Aether/tests/CMakeLists.txt[m
+[1mindex 3b1f599..8357d28 100644[m
+[1m--- a/Engine/Aether/tests/CMakeLists.txt[m
+[1m+++ b/Engine/Aether/tests/CMakeLists.txt[m
+[36m@@ -1,19 +1,15 @@[m
+[31m-add_executable(AetherTests[m
+[31m-	WorldTests.cpp[m
+[31m-)[m
+[32m+[m[32madd_executable(AetherTests WorldTests.cpp)[m
+ [m
+[31m-target_link_libraries(AetherTests[m
+[31m-	PRIVATE[m
+[31m-		Aether::Core[m
+[31m-)[m
+[32m+[m[32mtarget_link_libraries(AetherTests PRIVATE Aether::Core)[m
+ [m
+[31m-if(MSVC)[m
+[31m-	target_compile_options(AetherTests PRIVATE /W4 /permissive-)[m
+[31m-else()[m
+[31m-	target_compile_options(AetherTests PRIVATE -Wall -Wextra -Wpendantic)[m
+[31m-endif()[m
+[32m+[m[32mtogether_enable_warnings(AetherTests)[m
+ [m
+[31m-add_test([m
+[31m-	NAME Aether.World[m
+[31m-	COMMAND AetherTests[m
+[31m-)[m
+\ No newline at end of file[m
+[32m+[m[32madd_test(NAME Aether.World COMMAND AetherTests)[m
+[32m+[m
+[32m+[m[32madd_executable(AetherWorldConfigTests WorldConfigTests.cpp)[m
+[32m+[m
+[32m+[m[32mtarget_link_libraries(AetherWorldConfigTests PRIVATE Aether::Core)[m
+[32m+[m
+[32m+[m[32mtogether_enable_warnings(AetherWorldConfigTests)[m
+[32m+[m
+[32m+[m[32madd_test(NAME Aether.WorldConfig COMMAND AetherWorldConfigTests)[m

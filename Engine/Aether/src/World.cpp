@@ -1,5 +1,4 @@
 #include <Aether/World.hpp>
-
 #include <algorithm>
 
 namespace aether
@@ -8,7 +7,7 @@ namespace aether
     {
         constexpr std::uint64_t DeliveryDay = 4;
         constexpr std::uint32_t DeliveryAmount = 9;
-    }
+    } // namespace
 
     std::uint64_t World::GetDay() const noexcept
     {
@@ -33,11 +32,9 @@ namespace aether
             report.foodDelivered = DeliveryAmount;
         }
 
-        const std::uint32_t requiredFood =
-            settlement_.population;
+        const std::uint32_t requiredFood = settlement_.population;
 
-        const std::uint32_t consumedFood =
-            std::min(settlement_.food, requiredFood);
+        const std::uint32_t consumedFood = std::min(settlement_.food, requiredFood);
 
         settlement_.food -= consumedFood;
 
@@ -47,4 +44,4 @@ namespace aether
 
         return report;
     }
-}
+} // namespace aether

@@ -1,5 +1,6 @@
 add_library(AetherCore STATIC
 	src/World.cpp
+	src/WorldConfig.cpp
 )
 
 add_library(Aether::Core ALIAS AetherCore)
@@ -11,15 +12,11 @@ target_include_directories(AetherCore
 
 target_compile_features(AetherCore
 	PUBLIC
-		cxx_std_20
+		cxx_std_23
 )
 
-if(MSVC)
-	target_compile_options(AetherCore PRIVATE /W4 /permissive-)
-else()
-	target_compile_options(AetherCore PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+together_enable_warnings(AetherCore)
 
 if(BUILD_TESTING)
-	add_subdirectory(tests)
+    add_subdirectory(tests)
 endif()
