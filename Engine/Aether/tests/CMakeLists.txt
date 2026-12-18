@@ -1,15 +1,20 @@
-add_executable(AetherTests WorldTests.cpp)
+find_package(Catch2 3 CONFIG REQUIRED)
 
-target_link_libraries(AetherTests PRIVATE Aether::Core)
+add_executable(AetherTests
+    WorldTests.cpp
+    WorldConfigTests.cpp
+)
+
+target_link_libraries(AetherTests
+    PRIVATE
+        Aether::Core
+        Catch2::Catch2WithMain
+)
 
 together_enable_warnings(AetherTests)
 
-add_test(NAME Aether.World COMMAND AetherTests)
+include(Catch)
 
-add_executable(AetherWorldConfigTests WorldConfigTests.cpp)
-
-target_link_libraries(AetherWorldConfigTests PRIVATE Aether::Core)
-
-together_enable_warnings(AetherWorldConfigTests)
-
-add_test(NAME Aether.WorldConfig COMMAND AetherWorldConfigTests)
+catch_discover_tests(AetherTests
+    TEST_PREFIX "Aether."
+)

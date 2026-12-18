@@ -56,3 +56,29 @@ run = "pwsh -NoProfile -File Scripts/Format.ps1"
 [tasks."format:check"]
 description = "Verify C++ formatting without modifying files"
 run = "pwsh -NoProfile -File Scripts/Format.ps1 -Check"
+
+[tasks."build:clang"]
+description = "Build AETHER using Clang-CL"
+run = "pwsh -NoProfile -File Scripts/Invoke-Preset.ps1 -Preset windows-clang-debug"
+
+[tasks."verify:clang"]
+description = "Build and test AETHER using Clang-CL"
+run = "pwsh -NoProfile -File Scripts/Invoke-Preset.ps1 -Preset windows-clang-debug -Test"
+
+[tasks."rebuild:clang"]
+description = "Clean, build and test AETHER using Clang-CL"
+run = "pwsh -NoProfile -File Scripts/Invoke-Preset.ps1 -Preset windows-clang-debug -Clean -Test"
+
+[tasks."build:benchmark"]
+description = "Build optimized AETHER benchmarks"
+run = "pwsh -NoProfile -File Scripts/Invoke-Preset.ps1 -Preset windows-benchmark"
+
+[tasks.benchmark]
+description = "Execute AETHER performance benchmarks"
+depends = ["build:benchmark"]
+run = 'pwsh -NoProfile -Command "& ./build/windows-benchmark/Engine/Aether/benchmarks/AetherBenchmarks.exe"'
+
+[tasks.lint]
+description = "Analyze first-party C++ source using clang-tidy"
+depends = ["build:clang"]
+run = "pwsh -NoProfile -File Scripts/Lint.ps1"

@@ -20,3 +20,7 @@ together_enable_warnings(AetherCore)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+
+if(TOGETHER_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()

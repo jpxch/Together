@@ -18,6 +18,12 @@ option(
     OFF
 )
 
+option(
+    TOGETHER_BUILD_BENCHMARKS
+    "Build AETHER performance benchmarks"
+    OFF
+)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/CompilerWarnings.cmake)

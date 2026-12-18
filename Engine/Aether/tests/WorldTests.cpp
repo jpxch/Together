@@ -1,91 +1,59 @@
 #include <Aether/World.hpp>
 #include <array>
-#include <cstdlib>
-#include <iostream>
-#include <string_view>
+#include <catch2/catch_test_macros.hpp>
 
-namespace
+TEST_CASE("World begins with its default initial state", "[world][initialization]")
 {
-    void Require(bool condition, std::string_view message)
-    {
-        if (!condition)
-        {
-            std::cerr << "[FAIL] " << message << '\n';
-            std::exit(EXIT_FAILURE);
-        }
-    }
+    const aether::World world;
 
-    void TestInitialWorldState()
-    {
-        const aether::World world;
+    CHECK(world.GetDay() == 0);
+    CHECK(world.GetSettlement().population == 3);
+    CHECK(world.GetSettlement().food == 8);
+}
 
-        Require(world.GetDay() == 0, "Initial world day must be zero.");
-        Require(world.GetSettlement().population == 3, "Initial population must be three.");
-        Require(world.GetSettlement().food == 8, "Initial food must be eight.");
-
-        std::cout << "[PASS] Initial world state\n";
-    }
-
-    void TestDailySimulation()
-    {
-        aether::World world;
-
-        constexpr std::array<aether::DailyReport, 7> expected{{{1, 0, 3, 0, 5},
-                                                               {2, 0, 3, 0, 2},
-                                                               {3, 0, 2, 1, 0},
-                                                               {4, 9, 3, 0, 6},
-                                                               {5, 0, 3, 0, 3},
-                                                               {6, 0, 3, 0, 0},
-                                                               {7, 0, 0, 3, 0}}};
-
-        for (const auto& expectation : expected)
-        {
-            const auto report = world.AdvanceDay();
-
-            Require(report.day == expectation.day, "Incorrect report day.");
-            Require(report.foodDelivered == expectation.foodDelivered, "Incorrect food delivery.");
-            Require(report.foodConsumed == expectation.foodConsumed, "Incorrect food consumption.");
-            Require(report.unmetMeals == expectation.unmetMeals, "Incorrect unmet meals.");
-            if (report.remainingFood != expectation.remainingFood)
-            {
-                std::cerr << "[FAIL] Incorrect remaining food on day " << report.day
-                          << "\n Expected: " << expectation.remainingFood << "\n Actual: " << report.remainingFood
-                          << '\n';
-
-                std::exit(EXIT_FAILURE);
-            }
-
-            Require(world.GetDay() == report.day, "World and report day disagree.");
-            Require(world.GetSettlement().food == report.remainingFood, "World and report food disagree.");
-            Require(report.foodConsumed + report.unmetMeals == world.GetSettlement().population,
-                    "Daily meal accounting is inconsistent.");
-        }
-
-        std::cout << "[PASS] Seven-day world simulation\n";
-    }
-
-    void TestIndependentWorlds()
-    {
-        aether::World first;
-        const aether::World second;
-
-        const auto report = first.AdvanceDay();
-
-        Require(report.day == 1, "First world did not advance.");
-        Require(second.GetDay() == 0, "Second world was unexpectedly modified.");
-        Require(second.GetSettlement().food == 8, "Second world food was unexpectedly modified.");
-
-        std::cout << "[PASS] Independent world instances\n";
-    }
-} // namespace
-
-int main()
+TEST_CASE("World advances through the expected seven-day simulation", "[world][simulation]")
 {
-    TestInitialWorldState();
-    TestDailySimulation();
-    TestIndependentWorlds();
+    aether::World world;
 
-    std::cout << "\nAll AETHER world tests passed. \n";
+    constexpr std::array<aether::DailyReport, 7> expectedReports{{
+        {1, 0, 3, 0, 5},
+        {2, 0, 3, 0, 2},
+        {3, 0, 2, 1, 0},
+        {4, 9, 3, 0, 6},
+        {5, 0, 3, 0, 3},
+        {6, 0, 3, 0, 0},
+        {7, 0, 0, 3, 0},
+    }};
 
-    return EXIT_SUCCESS;
+    for (const auto& expected : expectedReports)
+    {
+        CAPTURE(expected.day);
+
+        const auto report = world.AdvanceDay();
+
+        CHECK(report.day == expected.day);
+        CHECK(report.foodDelivered == expected.foodDelivered);
+        CHECK(report.foodConsumed == expected.foodConsumed);
+        CHECK(report.unmetMeals == expected.unmetMeals);
+        CHECK(report.remainingFood == expected.remainingFood);
+
+        CHECK(world.GetDay() == report.day);
+        CHECK(world.GetSettlement().food == report.remainingFood);
+
+        CHECK(report.foodConsumed + report.unmetMeals == world.GetSettlement().population);
+    }
+}
+
+TEST_CASE("World instances maintain independent simulation state", "[world][isolation]")
+{
+    aether::World first;
+    const aether::World second;
+
+    const auto report = first.AdvanceDay();
+
+    CHECK(report.day == 1);
+    CHECK(first.GetDay() == 1);
+
+    CHECK(second.GetDay() == 0);
+    CHECK(second.GetSettlement().food == 8);
 }
