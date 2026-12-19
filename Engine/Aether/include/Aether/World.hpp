@@ -1,6 +1,10 @@
 #pragma once
 
+#include <Aether/WorldConfig.hpp>
+
+#include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace aether
 {
@@ -23,7 +27,9 @@ namespace aether
     class World
     {
       public:
-        World() = default;
+        World();
+
+        explicit World(const WorldConfig& config);
 
         [[nodiscard]]
         std::uint64_t GetDay() const noexcept;
@@ -38,5 +44,8 @@ namespace aether
         std::uint64_t day_ = 0;
 
         Settlement settlement_;
+
+        std::vector<FoodDelivery> foodDeliveries_;
+        std::size_t nextFoodDelivery_ = 0;
     };
 } // namespace aether

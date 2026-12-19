@@ -1,36 +1,61 @@
 #include <Aether/World.hpp>
+#include <Aether/WorldConfig.hpp>
+
+#include <cstdint>
+#include <iomanip>
 #include <iostream>
 
 int main()
 {
-    aether::World world;
+    aether::World standardWorld;
 
-    const auto& settlement = world.GetSettlement();
+    aether::WorldConfig earlyConfig;
+    earlyConfig.foodDeliveries = {{3, 9}};
 
-    std::cout << "========================================\n"
-              << "             AETHER ENGINE              \n"
-              << "========================================\n\n"
-              << "Settlement   Willowmere\n"
-              << "Population   " << settlement.population << '\n'
-              << "Stored food  " << settlement.food << "\n\n";
+    aether::World earlyWorld{earlyConfig};
+
+    const auto& settlement = standardWorld.GetSettlement();
+
+    std::cout << "============================================================\n"
+              << "                       AETHER ENGINE                        \n"
+              << "============================================================\n\n"
+              << "Settlement     Willowmere\n"
+              << "Population     " << settlement.population << '\n'
+              << "Initial food   " << settlement.food << "\n\n"
+              << "Standard route : 9 food arriving on day 4\n"
+              << "Early delivery : 9 food arriving on day 3\n\n"
+              << "       |      Standard route      |      Early delivery      \n"
+              << " Day   | Delivered   Food   Unmet | Delivered   Food   Unmet \n"
+              << "-------+--------------------------+--------------------------\n";
+
+    std::uint64_t standardUnmet = 0;
+    std::uint64_t earlyUnmet = 0;
 
     for (int i = 0; i < 7; ++i)
     {
-        const auto report = world.AdvanceDay();
+        const auto standard = standardWorld.AdvanceDay();
+        const auto early = earlyWorld.AdvanceDay();
 
-        std::cout << "Day " << report.day << '\n'
-                  << "  Delivered       " << report.foodDelivered << '\n'
-                  << "  Consumed        " << report.foodConsumed << '\n'
-                  << "  Remaining       " << report.remainingFood << '\n'
-                  << "  Unmet meals     " << report.unmetMeals << '\n';
+        standardUnmet += standard.unmetMeals;
+        earlyUnmet += early.unmetMeals;
 
-        if (report.unmetMeals > 0)
-        {
-            std::cout << " [WARNING] Food shortage detected.\n";
-        }
-
-        std::cout << '\n';
+        std::cout << std::setw(4) << standard.day
+                  << "   |"
+                  << std::setw(10) << standard.foodDelivered
+                  << std::setw(7) << standard.remainingFood
+                  << std::setw(8) << standard.unmetMeals
+                  << " |"
+                  << std::setw(10) << early.foodDelivered
+                  << std::setw(7) << early.remainingFood
+                  << std::setw(8) << early.unmetMeals
+                  << '\n';
     }
+
+    std::cout << "-------+--------------------------+--------------------------\n\n"
+              << "Total unmet meals\n"
+              << "  Standard route   " << standardUnmet << '\n'
+              << "  Early delivery   " << earlyUnmet << "\n\n"
+              << "Simulation complete.\n";
 
     return 0;
 }
